@@ -50,3 +50,8 @@ const userLoginSchema = z.object({
 
 //TODO: update profile ------- in v2
 //TODO:update Password ----- in v2
+
+export {
+    userRegisterSchema,
+    userLoginSchema
+}
