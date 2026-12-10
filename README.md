@@ -23,7 +23,7 @@ Revision writes update the question's revision fields and increment `revisionCou
 - [x] Question creation
 - [x] Dynamic priority queue sorting & pattern filter
 - [x] Atomic revision tracking
-- [ ] User authentication with JWT
+- [x] User authentication with JWT
 - [ ] React + Tailwind CSS frontend
 
 ## Implemented API Endpoints
@@ -31,11 +31,13 @@ Revision writes update the question's revision fields and increment `revisionCou
 | Method | Route | Description |
 | --- | --- | --- |
 | `GET` | `/api/v1/healthcheck` | Returns a server health-check response. |
+| `POST` | `/api/v1/auth/register` | Registers a user and returns an access token. |
+| `POST` | `/api/v1/auth/login` | Authenticates a user and returns an access token. |
 | `POST` | `/api/v1/questions/add` | Validates and creates a question. |
 | `GET` | `/api/v1/questions/queue` | Returns the owner's revision queue, sorted by live priority score; accepts an optional `pattern` query filter. |
 | `PATCH` | `/api/v1/questions/:id/revise` | Updates revision details and atomically increments the revision count. |
 
-The question routes currently use a placeholder protection middleware; JWT authentication is upcoming.
+Question routes require a valid JWT access token in the `Authorization: Bearer <token>` header.
 
 ## Local Setup
 1. Clone the repository:
@@ -48,7 +50,7 @@ The question routes currently use a placeholder protection middleware; JWT authe
    ```powershell
    npm install
    ```
-3. Create the backend environment file from the safe example and set `MONGODB_URI` to your local MongoDB connection:
+3. Create the backend environment file from the example. Set `MONGODB_URI` to your MongoDB connection and replace `JWT_ACCESS_SECRET` with a private random secret:
    ```powershell
    Copy-Item ..\.env.example .\.env
    notepad .\.env
@@ -58,24 +60,19 @@ The question routes currently use a placeholder protection middleware; JWT authe
    npm run dev
    ```
 
-## Publish to GitHub (PowerShell)
-Run these commands from the repository root. The local Git repository already exists; these commands prepare its first GitHub push. Ensure `gh auth login` has been completed first.
+## Publish Changes to GitHub (PowerShell)
+Run these commands from the repository root after reviewing the changes. Stage only the files for the current milestone, then commit and push that milestone; do not stage all project files at once. Ensure `gh auth login` has been completed first.
 
 ```powershell
 Set-Location 'C:\Users\prins\Desktop\Struct Spare'
-
-# The repository currently uses "master"; publish it as "main".
-git branch -M main
 
 # Confirm the local environment file is ignored before staging anything.
 git check-ignore -v server/.env
 if ($LASTEXITCODE -ne 0) { throw 'server/.env is not ignored; stop before staging.' }
 
-git add --all
+# Stage only files belonging to this milestone, for example:
+git add -- server/package.json server/package-lock.json server/src/utils/tokens.js
 git status --short
-git commit -m "chore: prepare StructSpare repository"
-
-gh repo create structspare --public --description "A smart DSA and pattern revision tracker built with Node.js, Express, MongoDB, Mongoose, and Zod" --source . --remote origin
-gh repo edit structspare --add-topic nodejs --add-topic express --add-topic mongodb --add-topic mongoose --add-topic zod
-git push --set-upstream origin main
+git commit -m "feat(auth): add JWT token support"
+git push origin main
 ```

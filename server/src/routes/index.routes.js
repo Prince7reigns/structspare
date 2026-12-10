@@ -1,10 +1,12 @@
 import questionRoutes from './question.routes.js'
+import userRoutes from "./user.routes.js"
 import { Router } from 'express'
 
 
 const r = Router()
 
 r.use('/questions',questionRoutes)
+r.use('/auth',userRoutes)
 
 
 import { asyncHandler } from "../utils/asyncHandler.js";
